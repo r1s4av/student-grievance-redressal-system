@@ -1,0 +1,430 @@
+/* ================= ROOT DESIGN SYSTEM ================= */
+
+:root {
+    --primary: #4f46e5;
+    --secondary: #6366f1;
+    --dark: #0f172a;
+    --light: #f8fafc;
+    --white: #ffffff;
+    --border: #e5e7eb;
+}
+
+/* ================= ADMIN THEME ================= */
+
+body.admin-theme {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    background: var(--light);
+}
+
+/* ================= DASHBOARD LAYOUT ================= */
+
+.dashboard-container {
+    display: flex;
+   min-height: 100vh;
+}
+
+/* ================= SIDEBAR ================= */
+
+.admin-theme .sidebar {
+
+    width: 240px;
+
+    background:
+        linear-gradient(
+            180deg,
+            #0f172a,
+            #1e293b
+        );
+
+    color: white;
+
+    padding: 25px 20px;
+}
+
+.admin-theme .sidebar h3 {
+    margin-bottom: 20px;
+    font-size: 18px;
+}
+
+.admin-theme .sidebar ul {
+    list-style: none;
+}
+
+.admin-theme .sidebar ul li {
+    margin-bottom: 12px;
+}
+
+.admin-theme .sidebar ul li a {
+
+    color: #cbd5f5;
+
+    text-decoration: none;
+
+    display: block;
+
+    padding: 10px;
+
+    border-radius: 8px;
+
+    transition: 0.3s;
+}
+
+.admin-theme .sidebar ul li a:hover,
+.admin-theme .sidebar ul li a.active {
+
+    background: var(--primary);
+
+    color: white;
+}
+
+/* ================= MAIN CONTENT ================= */
+
+.admin-theme .main-content {
+    flex: 1;
+    padding: 30px;
+    background: #f4f6f9;
+}
+
+/* ================= PAGE HEADER ================= */
+
+.page-header {
+    margin-bottom: 20px;
+}
+
+.page-header h1 {
+    font-size: 26px;
+}
+
+.page-header p {
+    color: #666;
+}
+
+/* ================= CARDS ================= */
+
+.cards {
+
+    display: flex;
+
+    gap: 20px;
+
+    margin-bottom: 30px;
+
+    flex-wrap: wrap;
+}
+
+.card {
+
+    flex: 1;
+
+    min-width: 200px;
+
+    background: var(--white);
+
+    padding: 25px;
+
+    border-radius: 14px;
+
+    text-align: center;
+
+    box-shadow:
+        0 10px 25px rgba(
+            0,
+            0,
+            0,
+            0.05
+        );
+
+    transition: 0.3s;
+}
+
+.card:hover {
+
+    transform:
+        translateY(-5px);
+
+    box-shadow:
+        0 20px 40px rgba(
+            0,
+            0,
+            0,
+            0.08
+        );
+}
+
+.card h3 {
+    margin-bottom: 10px;
+    color: var(--primary);
+}
+
+.card p {
+    font-size: 24px;
+    font-weight: bold;
+}
+
+/* SPECIAL CARDS */
+
+.pending-card {
+    border-left: 5px solid orange;
+}
+
+.resolved-card {
+    border-left: 5px solid green;
+}
+
+/* ================= TABLE CARD ================= */
+
+.table-card {
+
+    background:
+        rgba(
+            255,
+            255,
+            255,
+            0.9
+        );
+
+    padding: 25px;
+
+    border-radius: 16px;
+
+    backdrop-filter:
+        blur(6px);
+
+    box-shadow:
+        0 10px 25px rgba(
+            0,
+            0,
+            0,
+            0.05
+        ),
+        0 5px 10px rgba(
+            0,
+            0,
+            0,
+            0.03
+        );
+
+    border:
+        1px solid var(--border);
+
+    overflow-x: auto;
+
+    transition: 0.3s;
+}
+
+.table-card:hover {
+    transform:
+        translateY(-3px);
+}
+
+.table-card h2 {
+    margin-bottom: 15px;
+    color: var(--primary);
+}
+
+/* ================= TABLE ================= */
+
+.table-card table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.table-card th {
+
+    background:
+        linear-gradient(
+            to right,
+            var(--primary),
+            var(--secondary)
+        );
+
+    color: white;
+
+    padding: 12px;
+
+    text-align: left;
+}
+
+.table-card td {
+
+    padding: 12px;
+
+    border-bottom:
+        1px solid var(--border);
+}
+
+.table-card tbody tr:hover {
+
+    background:
+        rgba(
+            79,
+            70,
+            229,
+            0.05
+        );
+}
+
+/* ================= STATUS BADGES ================= */
+
+.status {
+
+    padding: 5px 10px;
+
+    border-radius: 8px;
+
+    font-size: 12px;
+
+    color: white;
+}
+
+.status.pending {
+    background: orange;
+}
+
+.status.resolved {
+    background: green;
+}
+
+.status.inprogress {
+    background: #3b82f6;
+}
+
+/* ================= TABLE TOP ================= */
+
+.table-top {
+
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: center;
+
+    margin-bottom: 15px;
+}
+
+/* ================= SEARCH ================= */
+
+.search-box {
+
+    padding: 10px;
+
+    border-radius: 8px;
+
+    border:
+        1px solid var(--border);
+
+    outline: none;
+
+    width: 220px;
+}
+
+.search-box:focus {
+    border-color: var(--primary);
+}
+
+/* ================= BUTTONS ================= */
+
+.update-btn {
+
+    padding: 8px 14px;
+
+    border: none;
+
+    background: var(--primary);
+
+    color: white;
+
+    border-radius: 6px;
+
+    cursor: pointer;
+
+    transition: 0.3s;
+}
+
+.update-btn:hover {
+    background: #3730a3;
+}
+
+.btn-danger {
+
+    padding: 8px 14px;
+
+    border: none;
+
+    background: red;
+
+    color: white;
+
+    border-radius: 6px;
+
+    cursor: pointer;
+
+    margin-left: 5px;
+}
+
+/* ================= EMPTY STATE ================= */
+
+.empty-state {
+
+    text-align: center;
+
+    padding: 30px;
+
+    color: #64748b;
+
+    font-size: 14px;
+}
+
+/* ================= ANIMATION ================= */
+
+.card,
+.table-card {
+
+    animation:
+        fadeUp
+        0.5s
+        ease;
+}
+
+@keyframes fadeUp {
+
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ================= RESPONSIVE ================= */
+
+@media (max-width: 900px) {
+
+    .dashboard-container {
+        flex-direction: column;
+    }
+
+    .sidebar {
+    min-height: 100vh;   /* ✅ FULL SCREEN HEIGHT */
+}
+
+
+    .cards {
+        flex-direction: column;
+    }
+
+    .table-top {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    .search-box {
+        width: 100%;
+    }
+
+}

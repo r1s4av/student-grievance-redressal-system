@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en" ng-app="grievanceApp">
+
+<head>
+
+<meta charset="UTF-8">
+<title>Manage Complaints</title>
+
+<link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="../css/admin.css">
+
+<script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
+
+<style>
+.badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+}
+.badge-pending { background:#ffe4e4; color:#c0392b; }
+.badge-resolved { background:#e4f7ea; color:#1e8449; }
+
+.loader {
+    text-align:center;
+    padding:20px;
+    font-weight:600;
+}
+</style>
+
+</head>
+
+<body class="admin-theme" ng-controller="MainController">
+
+<script>
+try {
+    let user_id = localStorage.getItem("user_id");
+    let role = localStorage.getItem("role");
+
+    if (!user_id || role !== "admin") {
+        alert("Admin login required");
+        window.location.href = "../login.html";
+    }
+} catch (error) {
+    window.location.href = "../login.html";
+}
+
+function logout() {
+    localStorage.clear();
+    window.location.href = "../login.html";
+}
+</script>
+
+<div class="dashboard-container">
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+<h3>Administrator</h3>
+<ul>
+<li><a href="" ng-click="route='list'">Manage Complaints</a></li>
+<li><a href="" ng-click="route='stats'">View Stats</a></li>
+<li><a href="#" onclick="logout()">Logout</a></li>
+</ul>
+</div>
+
+<!-- MAIN -->
+<div class="main-content">
+
+<h2>Admin Panel</h2>
+
+<!-- ================= ROUTING VIEW ================= -->
+
+<!-- LIST VIEW -->
+<div ng-show="route=='list'" ng-controller="AdminController">
+
+<div class="table-card">
+
+<div class="table-top">
+<input type="text" class="search-box" placeholder="Search..." ng-model="searchText">
+</div>
+
+<p class="loader" ng-show="loading">⏳ Loading complaints...</p>
+
+<table ng-hide="loading">
+
+<thead>
+
+<!-- COLSPAN + ROWSPAN -->
+<tr>
+<th rowspan="2">ID</th>
+<th colspan="2">Complaint Info</th>
+<th rowspan="2">Status</th>
+<th rowspan="2">Date</th>
+<th rowspan="2">Action</th>
+</tr>
+
+<tr>
+<th>Category</th>
+<th>Description</th>
+</tr>
+
+</thead>
+
+<tbody>
+
+<!--  CHILD CONTROLLER (Hierarchical Scope) -->
+<tr ng-repeat="c in complaints | filter:searchText" ng-controller="RowController">
+
+<td>{{c.complaint_id}}</td>
+<td>{{c.category}}</td>
+<td>{{c.description}}</td>
+
+<td>
+
+<span class="badge"
+ng-class="{
+'badge-resolved': c.status=='Resolved',
+'badge-pending': c.status!='Resolved'
+}">
+{{c.status}}
+</span>
+
+<select ng-model="c.status">
+<option>Pending</option>
+<option>Resolved</option>
+</select>
+
+</td>
+
+<td>{{c.date}}</td>
+
+<td>
+<button class="update-btn" ng-click="update(c)">Update</button>
+<button class="btn-danger" ng-click="remove(c.complaint_id)">Delete</button>
+</td>
+
+</tr>
+
+</tbody>
+
+</table>
+
+<p>{{message}}</p>
+
+</div>
+
+</div>
+
+<!-- STATS VIEW (ROUTING DEMO) -->
+<div ng-show="route=='stats'" ng-controller="StatsController">
+
+<div class="table-card">
+<h3>Complaint Statistics</h3>
+
+<p>Total: {{total}}</p>
+<p>Pending: {{pending}}</p>
+<p>Resolved: {{resolved}}</p>
+
+</div>
+
+</div>
+
+</div>
+</div>
+
+<!-- ================= ANGULAR ================= -->
+<script>
+
+var app = angular.module("grievanceApp", []);
+
+/* SERVICE */
+app.service("ComplaintService", function($http) {
+
+this.get = (dept) => $http.get("http://localhost:3000/admin/" + dept);
+this.update = (id, status) => $http.put("http://localhost:3000/update/" + id, {status});
+this.delete = (id) => $http.delete("http://localhost:3000/delete/" + id);
+
+});
+
+/* MAIN CONTROLLER (ROUTING) */
+app.controller("MainController", function($scope) {
+$scope.route = "list"; // default route
+});
+
+/* ADMIN CONTROLLER (PARENT) */
+app.controller("AdminController", function($scope, ComplaintService) {
+
+$scope.loading = true;
+$scope.complaints = [];
+$scope.message = "";
+
+let dept_id = localStorage.getItem("dept_id");
+
+ComplaintService.get(dept_id).then(res => {
+$scope.complaints = res.data;
+$scope.loading = false;
+
+if (res.data.length === 0) {
+$scope.message = "No complaints found";
+}
+});
+
+});
+
+/* CHILD CONTROLLER (Hierarchical Scope) */
+app.controller("RowController", function($scope, ComplaintService) {
+
+let dept_id = localStorage.getItem("dept_id");
+
+$scope.update = function(c) {
+ComplaintService.update(c.complaint_id, c.status)
+.then(() => {
+$scope.$parent.message = "Status updated";
+});
+};
+
+$scope.remove = function(id) {
+
+if (!confirm("Delete complaint?")) return;
+
+ComplaintService.delete(id)
+.then(() => ComplaintService.get(dept_id))
+.then(res => {
+$scope.$parent.complaints = res.data;
+$scope.$parent.message = "Deleted successfully";
+});
+};
+
+});
+
+/* STATS CONTROLLER (ROUTING VIEW) */
+app.controller("StatsController", function($scope, ComplaintService) {
+
+let dept_id = localStorage.getItem("dept_id");
+
+ComplaintService.get(dept_id).then(res => {
+
+let data = res.data;
+
+$scope.total = data.length;
+$scope.pending = data.filter(c => c.status=="Pending").length;
+$scope.resolved = data.filter(c => c.status=="Resolved").length;
+
+});
+
+});
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<title>Student Dashboard</title>
+<link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="../css/student.css">
+
+<script>
+if (!localStorage.getItem("user_id")) {
+    window.location.href = "../login.html";
+}
+function logout() {
+    localStorage.clear();
+    window.location.href = "../login.html";
+}
+</script>
+
+</head>
+
+<body class="student-theme">
+
+<!-- NAVBAR -->
+<header class="navbar">
+    <div class="nav-left">
+        <img src="../assets/college.png" class="logo-img">
+        <span class="logo-text">Student Panel</span>
+    </div>
+
+    <div class="nav-right">
+        <button class="btn-primary" onclick="logout()">Logout</button>
+    </div>
+</header>
+
+<div class="dashboard-container">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+    <h3>Dashboard</h3>
+
+    <ul>
+        <li><a href="dashboard123.html" class="active">🏠 Overview</a></li>
+        <li><a href="create.html">➕ Submit Grievance</a></li>
+        <li><a href="view.html">📄 View Complaints</a></li>
+    </ul>
+</aside>
+
+<!-- MAIN CONTENT -->
+<main class="main-content">
+
+<div class="page-header">
+    <h1>Welcome, <span id="username">Student</span> 👋</h1>
+    <p>Manage and track your grievances easily</p>
+</div>
+
+<!-- CARDS -->
+<section class="cards">
+
+<div class="card">
+    <h3>Total Complaints</h3>
+    <p id="total">0</p>
+</div>
+
+<div class="card pending-card">
+    <h3>Pending</h3>
+    <p id="pending">0</p>
+</div>
+
+<div class="card resolved-card">
+    <h3>Resolved</h3>
+    <p id="resolved">0</p>
+</div>
+
+</section>
+
+</main>
+
+</div>
+
+<footer class="footer">
+<p>&copy; 2026 Student Grievance System</p>
+</footer>
+
+<!-- YOUR ORIGINAL SCRIPT (UNCHANGED) -->
+<script>
+
+try {
+    let user_id = localStorage.getItem("user_id");
+    let role = localStorage.getItem("role");
+
+    if (!user_id || role !== "student") {
+        alert("Please login as Student");
+        window.location.href = "../login.html";
+    }
+}
+catch {
+    window.location.href = "../login.html";
+}
+
+// ✅ ADD THIS PART (IMPORTANT)
+let userName = localStorage.getItem("user_name") || "Student";
+document.getElementById("username").innerText = userName;
+
+
+// ================= DASHBOARD =================
+loadDashboard();
+
+function loadDashboard() {
+
+    let student_id = localStorage.getItem("user_id");
+
+    fetch("http://localhost:3000/student/" + student_id)
+    .then(res => res.json())
+    .then(data => {
+
+        let total = data.length;
+
+        let pending = data.filter(c => c.status === "Pending").length;
+        let resolved = data.filter(c => c.status === "Resolved").length;
+
+        document.getElementById("total").innerText = total;
+        document.getElementById("pending").innerText = pending;
+        document.getElementById("resolved").innerText = resolved;
+
+    })
+    .catch(err => console.log("Dashboard error:", err));
+}
+
+</script>
+
+</body>
+</html>

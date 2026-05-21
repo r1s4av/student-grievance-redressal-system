@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Submit Grievance</title>
+
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/student.css">
+</head>
+
+<body class="student-theme">
+
+    <script>
+        try {
+            let user_id = localStorage.getItem("user_id");
+            let role = localStorage.getItem("role");
+            if (!user_id || role !== "student") {
+                alert("Please login as Student");
+                window.location.href = "../login.html";
+            }
+        } catch (error) {
+            window.location.href = "../login.html";
+        }
+
+        function logout() {
+            localStorage.clear();
+            window.location.href = "../login.html";
+        }
+    </script>
+
+    <header class="navbar">
+        <div class="nav-left">
+            <img src="../assets/college.png" class="logo-img">
+            <span class="logo-text">Student Panel</span>
+        </div>
+        <div class="nav-right">
+            <button type="button" class="btn-primary" onclick="logout()">Logout</button>
+        </div>
+    </header>
+
+    <div class="dashboard-container">
+
+        <aside class="sidebar">
+            <h3>Dashboard</h3>
+            <ul>
+                <li><a href="dashboard.html">🏠 Overview</a></li>
+                <li><a href="create.html" class="active">➕ Submit Grievance</a></li>
+                <li><a href="view.html">📄 View Complaints</a></li>
+            </ul>
+        </aside>
+
+        <main class="main-content">
+
+            <div class="page-header">
+                <h1>Submit New Grievance</h1>
+                <p>Fill in accurate details to ensure quick resolution</p>
+            </div>
+
+            <section class="form-card">
+                <form id="complaintForm">
+                    
+                    <h3 class="form-title">Complaint Details</h3>
+
+                    <div class="form-grid">
+                        <div>
+                            <label for="category">Category</label>
+                            <select id="category" required>
+                                <option value="">Select Category</option>
+                                <option value="Academic">Academic</option>
+                                <option value="Technical">Technical</option>
+                                <option value="Hostel">Hostel</option>
+                                <option value="Library">Library</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="date">Date</label>
+                            <input type="date" id="date" required>
+                        </div>
+                    </div>
+
+                    <div class="full-width" style="margin-top: 15px;">
+                        <label for="description">Description</label>
+                        <textarea id="description" rows="4" required></textarea>
+                    </div>
+
+                    <div class="form-buttons">
+                        <button type="submit" class="btn-primary">Submit Grievance</button>
+                        <p id="msg" style="margin-left: 10px;"></p>
+                    </div>
+
+                </form>
+            </section>
+        </main>
+    </div>
+
+    <footer class="footer">
+        <p>&copy; 2026 Student Grievance System</p>
+    </footer>
+
+    <script>
+        document.getElementById("complaintForm").addEventListener("submit", function(e) {
+            e.preventDefault();
+
+            let category = document.getElementById("category").value;
+            let description = document.getElementById("description").value;
+            let date = document.getElementById("date").value;
+            let student_id = localStorage.getItem("user_id");
+
+            let deptMap = {
+                "Academic": 1,
+                "Technical": 2,
+                "Library": 4,
+                "Hostel": 3,
+            };
+
+            let dept_id = deptMap[category];
+            let msg = document.getElementById("msg");
+            msg.innerText = "";
+
+            fetch("http://localhost:3000/addComplaint", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    description: description,
+                    date: date,
+                    status: "Pending",
+                    category: category,
+                    student_id: student_id,
+                    dept_id: dept_id
+                })
+            })
+            .then(response => response.text())
+            .then(data => {
+                msg.style.color = "green";
+                msg.innerText = "Grievance submitted successfully";
+                document.getElementById("complaintForm").reset();
+            })
+            .catch(error => {
+                msg.style.color = "red";
+                msg.innerText = "Submission failed";
+                console.log(error);
+            });
+        });
+    </script>
+
+</body>
+</html>

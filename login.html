@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Login - Grievance System</title>
+
+<link rel="stylesheet" href="css/style.css">
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+</head>
+
+<body>
+
+<div class="login-container">
+
+<div class="login-left">
+
+<h1>
+Welcome Back
+</h1>
+
+<p>
+Login to access your dashboard
+and track complaints.
+</p>
+
+</div>
+
+<div class="login-right">
+
+<div class="login-card">
+
+<h2>
+Login
+</h2>
+
+<form id="loginForm">
+
+<div class="input-group">
+
+<label>
+Email
+</label>
+
+<input
+id="email"
+type="email"
+required
+>
+
+</div>
+
+<div class="input-group">
+
+<label>
+Password
+</label>
+
+<input
+id="password"
+type="password"
+required
+>
+
+</div>
+
+<div class="input-group">
+
+<label>
+Login As
+</label>
+
+<select id="role">
+
+<option value="student">
+Student
+</option>
+
+<option value="admin">
+Admin
+</option>
+
+</select>
+
+</div>
+
+<button type="submit">
+Login
+</button>
+
+</form>
+
+<p id="msg"></p>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+document
+.getElementById(
+    "loginForm"
+)
+.addEventListener(
+    "submit",
+    async function(e) {
+
+    e.preventDefault();
+
+    const email =
+        document
+        .getElementById(
+            "email"
+        )
+        .value;
+
+    const password =
+        document
+        .getElementById(
+            "password"
+        )
+        .value;
+
+    const role =
+        document
+        .getElementById(
+            "role"
+        )
+        .value;
+
+    try {
+
+        const res =
+            await fetch(
+
+                "http://localhost:3000/login",
+
+                {
+
+                method:
+                "POST",
+
+                headers: {
+
+                    "Content-Type":
+                    "application/json"
+
+                },
+
+                body:
+
+                JSON.stringify({
+
+                    email,
+                    password,
+                    role
+
+                })
+
+                }
+
+            );
+
+        const data =
+            await res.json();
+
+        const DEPT_MAP = {"1":"Academic","2":"Technical","3":"Hostel","4":"Library"};
+
+        if (res.ok) {
+
+            localStorage.setItem(
+                "user_id",
+
+                role ===
+                "student"
+
+                ?
+
+                data.user.student_id
+
+                :
+
+                data.user.admin_id
+
+            );
+
+            localStorage.setItem(
+                "dept_id",
+                data.user.dept_id
+            );
+
+            localStorage.setItem(
+                "dept_name",
+                DEPT_MAP[String(data.user.dept_id)] || "Department"
+            );
+
+            localStorage.setItem(
+                "user_name",
+                data.user.name || data.user.email
+            );
+
+            localStorage.setItem(
+                "role",
+                role
+            );
+
+            if (role === "student") {
+                localStorage.setItem("student_id", data.user.student_id);
+            }
+
+            if (
+                role ===
+                "student"
+            ) {
+
+                window.location.href =
+                    "student/dashboard.html";
+
+            }
+
+            else {
+
+                window.location.href =
+                    "admin/dashboard.html";
+
+            }
+
+        }
+
+        else {
+
+            document
+            .getElementById(
+                "msg"
+            ).innerText =
+            data.message;
+
+        }
+
+    }
+
+    catch (error) {
+
+        document
+        .getElementById(
+            "msg"
+        ).innerText =
+        "Server error";
+
+    }
+
+});
+
+</script>
+
+</body>
+</html>

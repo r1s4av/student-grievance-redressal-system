@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>View Complaints</title>
+
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/student.css">
+
+    <style>
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
+        .badge-pending {
+            background-color: #ffe4e4;
+            color: #c0392b;
+            border: 1px solid #f5c6cb;
+        }
+        .badge-resolved {
+            background-color: #e4f7ea;
+            color: #1e8449;
+            border: 1px solid #b7dfbe;
+        }
+    </style>
+</head>
+
+<body class="student-theme">
+
+<script>
+    try {
+        let user_id = localStorage.getItem("user_id");
+        let role = localStorage.getItem("role");
+
+        if (!user_id || role !== "student") {
+            alert("Please login as Student");
+            window.location.href = "../login.html";
+        }
+    }
+    catch (error) {
+        window.location.href = "../login.html";
+    }
+
+    function logout() {
+        localStorage.clear();
+        window.location.href = "../login.html";
+    }
+</script>
+
+<header class="navbar">
+    <div class="nav-left">
+        <img src="../assets/college.png" class="logo-img">
+        <span class="logo-text">Student Panel</span>
+    </div>
+
+    <div class="nav-right">
+        <button type="button" class="btn-primary" onclick="logout()">Logout</button>
+    </div>
+</header>
+
+<div class="dashboard-container">
+
+    <aside class="sidebar">
+        <h3>Dashboard</h3>
+        <ul>
+            <li><a href="dashboard.html">🏠 Overview</a></li>
+            <li><a href="create.html">➕ Submit Grievance</a></li>
+            <li><a href="view.html" class="active">📄 View Complaints</a></li>
+        </ul>
+    </aside>
+
+    <main class="main-content">
+
+        <div class="page-header">
+            <h1>📋 Your Complaints</h1>
+            <p>Track and review all submitted grievances</p>
+        </div>
+
+        <section class="table-card">
+            <h2>📊 Recent Complaints</h2>
+            <table id="complaintTable">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Category</th>
+                        <th>Description</th>
+                        <th>Status</th>
+                        <th>Date &amp; Time</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                </tbody>
+            </table>
+            <p id="msg" style="margin-top: 15px; text-align: center; font-weight: bold;"></p>
+        </section>
+
+    </main>
+
+</div>
+
+<footer class="footer">
+    <p>&copy; 2026 Student Grievance System</p>
+</footer>
+
+<script>
+    loadComplaints();
+
+    function loadComplaints() {
+        let student_id = localStorage.getItem("user_id");
+
+        fetch("http://localhost:3000/student/" + student_id)
+        .then(response => response.json())
+        .then(data => {
+            let tbody = document.getElementById("tableBody");
+            tbody.innerHTML = "";
+
+            if (data.length === 0) {
+                document.getElementById("msg").innerText = "No complaints submitted yet.";
+                return;
+            }
+
+            data.forEach(c => {
+                let row = tbody.insertRow();
+                row.insertCell(0).innerText = c.complaint_id;
+                row.insertCell(1).innerText = c.category;
+                row.insertCell(2).innerText = c.description;
+
+                let statusCell = row.insertCell(3);
+                let badgeClass = c.status === "Resolved"
+                    ? "badge badge-resolved"
+                    : "badge badge-pending";
+                statusCell.innerHTML =
+                    `<span class="${badgeClass}">${c.status}</span>`;
+
+                row.insertCell(4).innerText = c.date;
+            });
+        })
+        .catch(error => {
+            console.log("Load error:", error);
+            document.getElementById("msg").innerText = "Failed to load complaints.";
+        });
+    }
+</script>
+
+</body>
+</html>
