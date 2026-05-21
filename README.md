@@ -126,9 +126,9 @@ l
 ---
 
 ## Contributors
-- Rishav Thakur
 - Yashvi Singh
 - Snehil Dhiman
+- Rishav Thakur
 - Arnav Kumar Sharma
 
 ---
